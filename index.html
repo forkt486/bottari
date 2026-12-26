@@ -1,0 +1,59 @@
+<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><meta name="referrer" content="no-referrer">
+<title>한글 퍼즐이 도착했어요</title><meta property="og:title" content="한글 퍼즐이 도착했어요"><meta property="og:description" content="설치 없이 바로 풀어 보세요"><link rel="icon" href="icon.png">
+<style>
+*{box-sizing:border-box;margin:0}body{font:17px/1.5 system-ui,"Noto Sans KR",sans-serif;background:#fbf4e4;color:#3a2413;-webkit-text-size-adjust:100%}
+main{max-width:440px;margin:auto;padding:18px 16px 40px;text-align:center}h1{font-size:23px;line-height:1.3}p{margin:4px 0;word-break:keep-all}.s{font-size:15px;color:#76583d}
+input{font:inherit;font-size:24px;text-align:center;width:100%;min-width:0;padding:8px;border:0;border-bottom:3px solid #6b4526;background:none;color:inherit;border-radius:0;letter-spacing:4px}input:focus{outline:0;border-color:#2c5f94}input::placeholder{font-size:16px;letter-spacing:0;color:#a58a6e}
+button,a.b{font:inherit;font-weight:700;border:0;border-radius:8px;background:#2f5d8f;color:#fff;padding:11px 18px;cursor:pointer;text-decoration:none;display:inline-block;white-space:nowrap}button.q{background:none;color:#2f5d8f;text-decoration:underline;padding:10px}
+form{display:flex;gap:10px;align-items:flex-end;margin:14px 0 4px}.msg{min-height:26px;color:#a3421f;font-weight:700}
+.r{display:flex;justify-content:center;gap:4px;margin:6px 0}.r i{font-style:normal;font-weight:700;font-size:20px;width:38px;height:42px;display:grid;place-items:center;border-radius:5px;background:#e8dcc3;color:#3a2413}.r i.S{background:#2f7d4a;color:#fff}.r i.B{background:#eec13f}.r i.O{background:#a99d8c;color:#fff}.r.sm i{width:30px;height:34px;font-size:17px}
+.w{font-size:24px;font-weight:700;letter-spacing:3px;line-height:1.35}.w b{color:#c0601a}.go{color:#2f5d8f}.v{color:#b79f80;line-height:1}
+.end{border-top:2px solid #e0cfae;margin-top:20px;padding-top:18px}.end img{width:76px;border-radius:17px;display:block;margin:0 auto 8px}.col{display:flex;flex-direction:column;gap:10px;align-items:center;margin-top:14px}.col>*{min-width:240px}
+label{display:block;text-align:left;margin-top:14px;font-weight:700}
+</style></head><body><main id="m"></main>
+<script>
+/* 문제는 주소에 담김. 서버로 보내거나 저장하는 것이 없음 */
+const STORE='https://play.google.com/store/apps/details?id=com.puzzlebottari.app',Q=new URLSearchParams(location.search),M=document.getElementById('m'),$=s=>document.querySelector(s);
+const P=11173,K5=(()=>{for(let i=1;;i++)if(i*5%P===1)return i})(),A36=n=>n.toString(36).padStart(3,'0');
+const sum=v=>v.reduce((s,x,i)=>(s*7+x*(i+3)+11)%1296,17).toString(36).padStart(2,'0');
+function enc(t){const v=[...t].map(c=>c===' '?11172:c.charCodeAt(0)-44032);return v.map((x,i)=>A36((x*5+4021*(i+1))%P)).join('')+sum(v)}
+function dec(c){if(!c||!/^([0-9a-z]{3})+[0-9a-z]{2}$/.test(c))return '';const v=c.slice(0,-2).match(/.{3}/g).map((x,i)=>((parseInt(x,36)-4021*(i+1))%P+P)%P*K5%P);return sum(v)===c.slice(-2)?v.map(x=>x===11172?' ':String.fromCharCode(44032+x)).join(''):''}
+const CHO='ㄱㄲㄴㄷㄸㄹㅁㅂㅃㅅㅆㅇㅈㅉㅊㅋㅌㅍㅎ',JU='ㅏㅐㅑㅒㅓㅔㅕㅖㅗㅘㅙㅚㅛㅜㅝㅞㅟㅠㅡㅢㅣ',JO=' ㄱㄲㄳㄴㄵㄶㄷㄹㄺㄻㄼㄽㄾㄿㅀㅁㅂㅄㅅㅆㅇㅈㅊㅋㅌㅍㅎ';
+const jamo=w=>[...w].flatMap(c=>{const n=c.charCodeAt(0)-44032;return [CHO[n/588|0],JU[n%588/28|0],JO[n%28]].filter(x=>x!==' ')}),cs=w=>[...w].map(c=>CHO[(c.charCodeAt(0)-44032)/588|0]).join(''),han=w=>/^[가-힣]+$/.test(w),jo=(w,a,b)=>(w.charCodeAt(w.length-1)-44032)%28?a:b;
+function score(g,t){const r=Array(t.length).fill('O'),l={};g.forEach((x,i)=>{if(x===t[i])r[i]='S';else l[t[i]]=(l[t[i]]||0)+1});g.forEach((x,i)=>{if(r[i]==='O'&&l[x]>0){r[i]='B';l[x]--}});return r}
+const esc=s=>s.replace(/[<>&"]/g,''),from=Q.get('f')==='t'?'threads':'friend',store=STORE+'&referrer='+encodeURIComponent('utm_source='+from+'&utm_medium=puzzle'),ios=/iPhone|iPad|iPod/.test(navigator.userAgent),num=k=>Math.min(99,Math.max(0,parseInt(Q.get(k))||0));
+const base=location.origin+location.pathname,bbUrl=(w,h,m)=>base+'?b='+enc(w)+(h?'&h='+enc(h):'')+(m?'&m='+m:''),ldUrl=(a,z,p,m)=>base+'?s='+enc(a+z)+'&p='+p+(m?'&m='+m:'');
+async function send(t,u){try{if(navigator.share){await navigator.share({text:t+'\n'+u});return}}catch(e){if(e.name==='AbortError')return}
+ try{await navigator.clipboard.writeText(t+'\n'+u);msg('복사했어요. 친구에게 붙여 넣어 보내세요')}catch(e){prompt('이 글을 복사해서 보내세요',t+' '+u)}}
+const msg=t=>{const e=document.querySelectorAll('.msg');if(e.length)e[e.length-1].textContent=t};
+const app=t=>'<div class="end"><img src="icon.png" alt=""><h1>한글 퍼즐 보따리</h1><p>'+(t||'매일 새 문제 · 와이파이 없어도 돼요')+'</p>'+(ios?'<p class="s">앱은 지금 안드로이드에서 받을 수 있어요</p>':'<div class="col"><a class="b" href="'+store+'">앱에서 더 하기</a></div>')+'</div>';
+let after=()=>{};
+function end(h,share,url,t){$('#e').innerHTML='<h1>'+h+'</h1><div class="col"><button id="sh">친구에게 이 문제 보내기</button><button class="q" id="mk">나도 문제 내기</button></div><p class="msg" role="status"></p>'+app(t);const f=$('form');if(f)f.remove();$('#sh').onclick=()=>send(share,url);$('#mk').onclick=make;$('#e').scrollIntoView({behavior:'smooth',block:'start'})}
+
+/* 자모야구 */
+function bb(w,hint,m){const t=jamo(w),n=w.length,max={2:8,3:9,4:10}[n],G=[];document.title='무슨 낱말일까요?';
+ M.innerHTML='<h1>무슨 낱말일까요?</h1><p>'+n+'글자 · 자음과 모음 '+t.length+'개'+(hint?'<br>귀띔: <b>'+esc(hint)+'</b>':'')+'</p>'+(m?'<p class="s">보낸 친구는 '+m+'번 만에 맞혔어요</p>':'')+'<div class="r">'+t.map(()=>'<i>?</i>').join('')+'</div><p class="s"><b style="color:#2f7d4a">초록</b> 자리까지 맞음 · <b style="color:#a87b00">노랑</b> 자리만 다름 · 회색 없음</p><div id="g"></div><form><input id="i" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="go" placeholder="'+n+'글자 낱말" aria-label="낱말"><button>던지기</button></form><p class="msg" role="status">기회 '+max+'번</p><div id="e"></div>';
+ $('form').onsubmit=e=>{e.preventDefault();const v=$('#i').value.replace(/\s/g,'');if(!han(v)||v.length!==n)return msg('한글 '+n+'글자로 적어 주세요');const j=jamo(v);if(j.length!==t.length)return msg('‘'+v+'’'+jo(v,'은','는')+' '+j.length+'개예요. '+t.length+'개짜리로 던져요');if(G.some(x=>x.v===v))return msg('이미 던진 낱말이에요');
+  const r=score(j,t);G.push({v,r});$('#g').insertAdjacentHTML('beforeend','<div class="r sm">'+j.map((c,i)=>'<i class="'+r[i]+'" aria-label="'+c+' '+{S:'맞음',B:'자리 다름',O:'없음'}[r[i]]+'">'+c+'</i>').join('')+'</div>');$('#i').value='';const L=max-G.length,ok=v===w;
+  if(ok||!L){const gr=G.map(x=>x.r.map(c=>({S:'🟩',B:'🟨',O:'⬜'})[c]).join('')).join('\n');msg('');return end(ok?'맞혔어요! '+G.length+'번 만에 ‘'+w+'’':'정답은 ‘'+w+'’',(ok?'나는 '+G.length+'번 만에 맞혔어. 너는?':'나는 못 맞혔어. 너는?')+'\n'+gr,bbUrl(w,hint,ok?G.length:0))}
+  msg(L===1?'마지막 기회! 첫소리는 '+cs(w):L<=max/2?'첫 글자 첫소리는 '+cs(w)[0]+' · 기회 '+L+'번':'기회 '+L+'번')}}
+
+/* 한글사다리 */
+let W;const load=()=>W?Promise.resolve():new Promise((ok,no)=>{const s=document.createElement('script');s.src='words.js';s.onload=()=>{W=new Set([...LF.split(' '),...LA.match(/../g).map(x=>x+'하다'),...LA.match(/../g).filter((x,i)=>LV[i]==='1').map(x=>x+'하자')]);ok()};s.onerror=no;document.head.append(s)});
+async function ld(a,z,p,m){document.title='낱말 사다리';M.innerHTML='<p>불러오는 중…</p>';try{await load()}catch(e){M.innerHTML='<p>낱말을 불러오지 못했어요. 새로 고쳐 주세요</p>';return}
+ let H=[a];const L=()=>'<div class="w">'+H.map((w,i)=>[...w].map((c,k)=>i&&H[i-1][k]!==c?'<b>'+c+'</b>':c).join('')).join('<br>')+'<br>'+(H[H.length-1]===z?'':'<span class="v">⋮</span><br><span class="go">'+z+'</span>')+'</div>';
+ M.innerHTML='<h1>'+a+' → '+z+'</h1><p>한 번에 <b>한 글자만</b> 바꿔서 끝까지 가 보세요<br><span class="s">띄어쓰기는 빼고 써요 · '+p+'번이면 돼요'+(m?'<br>보낸 친구는 '+m+'번 만에 갔어요':'')+'</span></p><div id="g" style="margin-top:12px">'+L()+'</div><form><input id="i" maxlength="8" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="go" placeholder="다음 말 네 글자" aria-label="다음 말"><button>바꾸기</button></form><p class="msg" role="status"></p><button class="q" id="u">한 칸 되돌리기</button><div id="e"></div><p class="s" style="margin-top:28px;font-size:13px">낱말 자료: 국립국어원 표준국어대사전 (CC BY-SA 2.0 KR)</p>';
+ $('#u').onclick=()=>{if(H.length>1)H.pop();$('#g').innerHTML=L();msg('')};
+ $('form').onsubmit=e=>{e.preventDefault();const v=$('#i').value.replace(/\s/g,''),c=H[H.length-1];if(!han(v)||v.length!==4)return msg('네 글자로 적어 주세요');const d=[...v].filter((x,i)=>x!==c[i]).length;if(d!==1)return msg(d?'한 글자만 바꿔야 해요':'같은 말이에요');if(!W.has(v))return msg('‘'+v+'’'+jo(v,'은','는')+' 모르는 말이에요');const k=H.indexOf(v);if(k>=0){H=H.slice(0,k+1);msg('아까 왔던 곳이에요')}else{H.push(v);msg('')}$('#g').innerHTML=L();$('#i').value='';
+  if(v===z){const n=H.length-1;$('#u').remove();end(n<=p?'가장 짧은 길! '+n+'번':'도착! '+n+'번 만에',a+' → '+z+'\n한 글자씩 바꿔서 나는 '+n+'번 만에 갔어. 너는?',ldUrl(a,z,p,n),'자모야구 · 가로세로 같은 한글 놀이가 더 있어요')}}}
+
+/* 문제 내기 */
+function make(){scrollTo(0,0);document.title='문제 내기';M.innerHTML='<h1>친구에게 문제 내기</h1><p>낱말을 숨겨서 보내요. 받은 친구는 설치 없이 바로 풀어요</p><form style="display:block"><label for="w">숨길 낱말</label><input id="w" maxlength="8" autocomplete="off" spellcheck="false" placeholder="한글 2~4글자"><label for="h">귀띔 (안 적어도 돼요)</label><input id="h" maxlength="24" autocomplete="off" spellcheck="false" placeholder="한글 14글자까지" style="letter-spacing:0"><div class="col"><button>친구에게 보내기</button></div></form><p class="msg" role="status"></p><button class="q" id="t">먼저 풀어 보기</button>'+app();
+ const get=()=>{const w=$('#w').value.replace(/\s/g,''),h=$('#h').value.trim().replace(/\s+/g,' ');if(!han(w)||w.length<2||w.length>4)return msg('낱말은 한글 2~4글자로 적어 주세요');if(jamo(w).some(c=>'ㄳㄵㄶㄺㄻㄼㄽㄾㄿㅀㅄ'.includes(c)))return msg('겹받침이 있는 낱말은 낼 수 없어요');if(h&&!/^[가-힣 ]{1,14}$/.test(h))return msg('귀띔은 한글 14글자까지 적어 주세요');if(h.replace(/ /g,'').includes(w))return msg('귀띔에 답이 들어 있어요');return bbUrl(w,h)};
+ $('form').onsubmit=e=>{e.preventDefault();const u=get();if(u)send('내가 숨긴 낱말, 맞혀 볼래?',u)};$('#t').onclick=()=>{const u=get();if(u)location.href=u}}
+
+const TD=['기차','거울','하늘','나무','수박','노래','고래','소나기','무지개','도토리','두더지','바람','구름','감자'];
+const b=dec(Q.get('b')),s=dec(Q.get('s')),h=dec(Q.get('h'));
+if(han(b)&&b.length>1&&b.length<5)bb(b,/^[가-힣 ]{1,14}$/.test(h)?h:'',num('m'));else if(han(s)&&s.length===8)ld(s.slice(0,4),s.slice(4),num('p')||4,num('m'));else if(Q.has('new'))make();
+else{const d=new Date();bb(TD[Math.floor((d-d.getTimezoneOffset()*6e4)/864e5)%TD.length],'오늘의 문제',0)}
+</script></body></html>
